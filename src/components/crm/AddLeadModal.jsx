@@ -87,11 +87,17 @@ const AddLeadModal = ({ isOpen, onClose, onAdd, pocs = {} }) => {
 
     const finalDocSource = formData.docSource === 'others' ? formData.customDocSource.trim() : formData.docSource;
 
-    onAdd({ 
-      ...formData, 
+    const isCorrectionOnly = formData.services.length === 1 && formData.services.includes('Correction');
+    onAdd({
+      ...formData,
       society: formData.apartment || formData.society,
-      serviceRequested: serviceRequested, // Keep string format for DB compatibility
-      docSource: finalDocSource
+      serviceRequested: serviceRequested,
+      docSource: finalDocSource,
+      ...(isCorrectionOnly ? {
+        serviceStatus: 'Correction',
+        correctionStage: 'Apply',
+        correctionDate: new Date().toISOString(),
+      } : {}),
     });
   };
 

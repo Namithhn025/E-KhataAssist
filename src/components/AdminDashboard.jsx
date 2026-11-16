@@ -1854,7 +1854,7 @@ const AdminDashboard = () => {
                    ...customerData,
                    createdAt: new Date().toISOString(),
                    docsSubmitted: false,
-                   serviceStatus: 'Open',
+                   serviceStatus: customerData.serviceStatus || 'Open',
                    serviceStage: 'Document Received',
                    status: 'Document Received'
                 });
