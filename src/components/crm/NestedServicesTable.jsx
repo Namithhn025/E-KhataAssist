@@ -104,11 +104,9 @@ const DocumentsSection = ({ customer, isAdmin, isLocked, onDocsUpdate }) => {
                   <File size={12} className="text-indigo-400" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-[10px] font-black text-slate-700 truncate">{d.name}</p>
-                  <p className="text-[8px] text-slate-400 font-semibold mt-0.5">
-                    <span className="px-1.5 py-0.5 bg-indigo-50 text-indigo-600 rounded mr-1">{d.type}</span>
-                    {new Date(d.uploadedAt).toLocaleDateString('en-IN')} · {d.uploadedBy}
-                  </p>
+                  <p className="text-[10px] font-black text-slate-800">{d.type}</p>
+                  <p className="text-[8px] text-slate-400 font-semibold truncate">{d.name}</p>
+                  <p className="text-[8px] text-slate-400 font-semibold mt-0.5">{new Date(d.uploadedAt).toLocaleDateString('en-IN')} · {d.uploadedBy}</p>
                 </div>
                 <div className="flex gap-1 shrink-0">
                   <a href={d.url} target="_blank" rel="noreferrer" title="View" className="w-7 h-7 flex items-center justify-center bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors"><Eye size={11} className="text-blue-500" /></a>
