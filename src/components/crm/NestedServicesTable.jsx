@@ -6,7 +6,7 @@ import AssignmentHistoryModal from './AssignmentHistoryModal';
 import { Phone, Clock, MessageSquare, AlertTriangle, CheckCircle, XCircle, Lock, RefreshCw, BadgeCheck, Globe, Edit2, ChevronRight, FileCheck, Send, RotateCcw, Upload, File, Trash2, Download, Eye } from 'lucide-react';
 import SearchableSelect from './SearchableSelect';
 
-const DOC_TYPES = ['Aadhaar', 'Property Doc', 'EC', 'Signed Doc', 'Other'];
+const DOC_TYPES = ['Aadhaar', 'Sale Deed', 'Tax Receipt', 'Bescom Bill', 'Manual Khata', 'Other'];
 
 const DocumentsSection = ({ customer, isAdmin, isLocked, onDocsUpdate }) => {
   const [uploading, setUploading] = useState(false);
@@ -67,10 +67,13 @@ const DocumentsSection = ({ customer, isAdmin, isLocked, onDocsUpdate }) => {
     <div className="px-4 pb-2">
       <div className="bg-blue-50/60 rounded-2xl p-4 border border-blue-100 space-y-3">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <FileCheck size={12} className="text-blue-500" />
             <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Client Documents</span>
             <span className="px-2 py-0.5 bg-blue-100 text-blue-600 rounded-full text-[8px] font-black">{docs.length} file{docs.length !== 1 ? 's' : ''}</span>
+            {!docs.some(d => d.type === 'Aadhaar') && (
+              <span className="px-2 py-0.5 bg-red-100 text-red-600 rounded-full text-[8px] font-black">⚠ Aadhaar required</span>
+            )}
           </div>
         </div>
 
@@ -483,17 +486,18 @@ const NestedServicesTable = ({ customer, onUpdate, pocs = {}, viewMode, subMode 
                 <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Docs</p>
                 <button
                   disabled={isLocked || (() => {
-                    // Only enforce doc-upload requirement for leads created from 2026-12-23 onwards
                     const enforceFrom = new Date('2026-12-23T00:00:00');
                     const createdAt = customer.createdAt ? new Date(customer.createdAt) : null;
                     const isNewLead = createdAt && createdAt >= enforceFrom;
-                    return isNewLead && !customer.docsSubmitted && localDocs.length === 0;
+                    const hasAadhaar = localDocs.some(d => d.type === 'Aadhaar');
+                    return isNewLead && !customer.docsSubmitted && !hasAadhaar;
                   })()}
                   title={(() => {
                     const enforceFrom = new Date('2026-12-23T00:00:00');
                     const createdAt = customer.createdAt ? new Date(customer.createdAt) : null;
                     const isNewLead = createdAt && createdAt >= enforceFrom;
-                    return isNewLead && !customer.docsSubmitted && localDocs.length === 0 ? 'Upload at least 1 document first' : '';
+                    const hasAadhaar = localDocs.some(d => d.type === 'Aadhaar');
+                    return isNewLead && !customer.docsSubmitted && !hasAadhaar ? 'Aadhaar document is mandatory before marking Doc Received' : '';
                   })()}
                   onClick={() => {
                     const val = !customer.docsSubmitted;
