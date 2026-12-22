@@ -16,6 +16,20 @@ const DocumentsSection = ({ customer, isAdmin, isLocked, onDocsUpdate }) => {
   const [confirmDelete, setConfirmDelete] = useState(null);
   const fileRef = useRef();
 
+  const handleDownload = async (url, name) => {
+    try {
+      const res = await fetch(url);
+      const blob = await res.blob();
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    } catch (_) {
+      window.open(url, '_blank');
+    }
+  };
+
   const isDocReceived = (customer.serviceStage || 'Document Received') === 'Document Received';
   const docs = customer.clientDocs || [];
 
@@ -89,7 +103,7 @@ const DocumentsSection = ({ customer, isAdmin, isLocked, onDocsUpdate }) => {
                 </div>
                 <div className="flex gap-1 shrink-0">
                   <a href={d.url} target="_blank" rel="noreferrer" className="p-1.5 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors"><Eye size={11} className="text-blue-500" /></a>
-                  <a href={d.url} download={d.name} className="p-1.5 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition-colors"><Download size={11} className="text-emerald-500" /></a>
+                  <button onClick={() => handleDownload(d.url, d.name)} className="p-1.5 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition-colors"><Download size={11} className="text-emerald-500" /></button>
                   {isAdmin && (confirmDelete === i ? (
                     <div className="flex gap-1 items-center">
                       <button onClick={() => handleDelete(d, i)} className="px-2 py-1 bg-red-500 text-white rounded-lg text-[8px] font-black uppercase">Delete</button>
