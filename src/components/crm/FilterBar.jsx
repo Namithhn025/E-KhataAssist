@@ -80,7 +80,7 @@ const SearchableFilterSelect = ({ label, options, value, onChange, onRemove, isR
               autoFocus
               value={search}
               onChange={e => setSearch(e.target.value)}
-              placeholder="Search apartment..."
+              placeholder={`Search ${label.toLowerCase()}...`}
               className="w-full px-3 py-2 text-xs font-bold text-slate-700 bg-slate-50 rounded-xl outline-none border border-slate-100 focus:border-primary/30"
             />
           </div>
@@ -159,7 +159,7 @@ const FilterBar = ({ activeFilters, visibleFilters, setVisibleFilters, onFilterC
     collaboratorEntry: { label: 'Entry Type', options: ['Collaborator', 'Regular'] }
   };
 
-  const commonKeys = ['priority', 'acqPOC', 'opsSpecialist', 'docSource', 'serviceAcqPOC', 'stage', 'service', 'correctionStage', 'collaboratorEntry'];
+  const commonKeys = ['priority', 'acqPOC', 'opsSpecialist', 'docSource', 'serviceAcqPOC', 'stage', 'service', 'collaboratorEntry'];
   
   const handleAddFilter = (key) => {
     if (!visibleFilters.includes(key)) {

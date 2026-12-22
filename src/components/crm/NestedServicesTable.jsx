@@ -106,7 +106,7 @@ const DocumentsSection = ({ customer, isAdmin, isLocked, onDocsUpdate }) => {
                 <div className="flex-1 min-w-0">
                   <p className="text-[10px] font-black text-slate-700 truncate">{d.name}</p>
                   <p className="text-[8px] text-slate-400 font-semibold mt-0.5">
-                    <span className="px-1.5 py-0.5 bg-slate-100 rounded text-slate-500 mr-1">{d.type}</span>
+                    <span className="px-1.5 py-0.5 bg-indigo-50 text-indigo-600 rounded mr-1">{d.type}</span>
                     {new Date(d.uploadedAt).toLocaleDateString('en-IN')} · {d.uploadedBy}
                   </p>
                 </div>
@@ -127,7 +127,7 @@ const DocumentsSection = ({ customer, isAdmin, isLocked, onDocsUpdate }) => {
           </div>
         ) : (
           <div className="px-4 py-4 text-center">
-            <p className="text-[9px] text-slate-400 font-semibold">No documents uploaded yet</p>
+            <p className="text-[9px] text-slate-400 font-semibold">{isPreActive ? 'No documents uploaded yet' : 'No documents on file'}</p>
           </div>
         )}
 

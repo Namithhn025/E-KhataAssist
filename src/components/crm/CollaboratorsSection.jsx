@@ -206,7 +206,7 @@ const CollaboratorRow = ({ collab, pocs, onUpdate, onDelete }) => {
           <span className={`px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest border ${statusColors[collab.status] || 'bg-slate-100 text-slate-500 border-slate-200'}`}>{collab.status || 'Doc Sent'}</span>
           <span className="px-2 py-1 rounded-lg bg-indigo-50 text-indigo-600 text-[9px] font-black uppercase tracking-widest border border-indigo-100">{collab.scope || 'BBMP'}</span>
           {collab.docReceived && <span className="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-600 text-[9px] font-black uppercase tracking-widest border border-emerald-100">Docs ✓</span>}
-          <button onClick={e => { e.stopPropagation(); onDelete(collab); }} className="p-1.5 hover:bg-red-50 text-slate-300 hover:text-red-500 rounded-lg transition-colors"><Trash2 size={14} /></button>
+          <button onClick={e => { e.stopPropagation(); onDelete(collab); }} className="p-1.5 hover:bg-red-50 text-slate-400 hover:text-red-500 rounded-lg transition-colors"><Trash2 size={14} /></button>
           {expanded ? <ChevronUp size={14} className="text-slate-400" /> : <ChevronDown size={14} className="text-slate-400" />}
         </div>
       </div>
