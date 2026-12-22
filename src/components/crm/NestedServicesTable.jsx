@@ -510,14 +510,14 @@ const NestedServicesTable = ({ customer, onUpdate, pocs = {}, viewMode, subMode 
                 <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Docs</p>
                 <button
                   disabled={isLocked || (() => {
-                    const enforceFrom = new Date('2026-12-23T00:00:00');
+                    const enforceFrom = new Date('2026-12-22T00:00:00');
                     const createdAt = customer.createdAt ? new Date(customer.createdAt) : null;
                     const isNewLead = createdAt && createdAt >= enforceFrom;
                     const hasAadhaar = localDocs.some(d => d.type === 'Aadhaar');
                     return isNewLead && !customer.docsSubmitted && !hasAadhaar;
                   })()}
                   title={(() => {
-                    const enforceFrom = new Date('2026-12-23T00:00:00');
+                    const enforceFrom = new Date('2026-12-22T00:00:00');
                     const createdAt = customer.createdAt ? new Date(customer.createdAt) : null;
                     const isNewLead = createdAt && createdAt >= enforceFrom;
                     const hasAadhaar = localDocs.some(d => d.type === 'Aadhaar');
