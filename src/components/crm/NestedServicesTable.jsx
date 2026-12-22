@@ -33,7 +33,7 @@ const DocumentsSection = ({ customer, isAdmin, isLocked, onDocsUpdate }) => {
     }
   };
 
-  const isPreActive = customer.serviceStatus === 'Pre-Active';
+  const isPreActive = customer.serviceStatus === 'Open' || customer.serviceStatus === 'Pre-Active';
   const docs = customer.clientDocs || [];
 
   const handleUpload = async (e) => {
