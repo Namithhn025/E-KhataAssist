@@ -33,7 +33,7 @@ const DocumentsSection = ({ customer, isAdmin, isLocked, onDocsUpdate }) => {
     }
   };
 
-  const isDocReceived = (customer.serviceStage || 'Document Received') === 'Document Received';
+  const isPreActive = customer.serviceStatus === 'Pre-Active';
   const docs = customer.clientDocs || [];
 
   const handleUpload = async (e) => {
@@ -122,7 +122,7 @@ const DocumentsSection = ({ customer, isAdmin, isLocked, onDocsUpdate }) => {
         )}
 
         {/* Upload row */}
-        {!isLocked && isDocReceived && (
+        {!isLocked && isPreActive && (
           <div className="flex gap-2 items-center flex-wrap">
             <select value={selectedType} onChange={e => setSelectedType(e.target.value)} className="bg-white border border-blue-200 rounded-xl px-3 py-2 text-[9px] font-black text-slate-600 outline-none uppercase tracking-wider">
               {DOC_TYPES.map(t => <option key={t}>{t}</option>)}
