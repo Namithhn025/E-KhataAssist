@@ -13,6 +13,7 @@ const DocumentsSection = ({ customer, isAdmin, isLocked, onDocsUpdate }) => {
   const [progress, setProgress] = useState(0);
   const [selectedType, setSelectedType] = useState('Aadhaar');
   const [error, setError] = useState('');
+  const [confirmDelete, setConfirmDelete] = useState(null);
   const fileRef = useRef();
 
   const isDocReceived = (customer.serviceStage || 'Document Received') === 'Document Received';
@@ -52,7 +53,8 @@ const DocumentsSection = ({ customer, isAdmin, isLocked, onDocsUpdate }) => {
   };
 
   const handleDelete = async (docItem, idx) => {
-    if (!window.confirm(`Delete "${docItem.name}"? This cannot be undone.`)) return;
+    if (confirmDelete !== idx) { setConfirmDelete(idx); return; }
+    setConfirmDelete(null);
     try {
       await deleteObject(ref(storage, docItem.storagePath));
     } catch (_) {}
@@ -90,7 +92,14 @@ const DocumentsSection = ({ customer, isAdmin, isLocked, onDocsUpdate }) => {
                 <div className="flex gap-1 shrink-0">
                   <a href={d.url} target="_blank" rel="noreferrer" className="p-1.5 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors"><Eye size={11} className="text-blue-500" /></a>
                   <a href={d.url} download={d.name} className="p-1.5 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition-colors"><Download size={11} className="text-emerald-500" /></a>
-                  {isAdmin && <button onClick={() => handleDelete(d, i)} className="p-1.5 bg-red-50 hover:bg-red-100 rounded-lg transition-colors"><Trash2 size={11} className="text-red-400" /></button>}
+                  {isAdmin && (confirmDelete === i ? (
+                    <div className="flex gap-1 items-center">
+                      <button onClick={() => handleDelete(d, i)} className="px-2 py-1 bg-red-500 text-white rounded-lg text-[8px] font-black uppercase">Delete</button>
+                      <button onClick={() => setConfirmDelete(null)} className="px-2 py-1 bg-slate-100 text-slate-500 rounded-lg text-[8px] font-black uppercase">Cancel</button>
+                    </div>
+                  ) : (
+                    <button onClick={() => handleDelete(d, i)} className="p-1.5 bg-red-50 hover:bg-red-100 rounded-lg transition-colors"><Trash2 size={11} className="text-red-400" /></button>
+                  ))}
                 </div>
               </div>
             ))}
