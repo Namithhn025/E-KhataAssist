@@ -18,13 +18,16 @@ const DocumentsSection = ({ customer, isAdmin, isLocked, onDocsUpdate }) => {
 
   const handleDownload = async (url, name) => {
     try {
-      const res = await fetch(url);
+      const res = await fetch(url, { mode: 'cors' });
       const blob = await res.blob();
+      const blobUrl = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
+      a.href = blobUrl;
       a.download = name;
+      document.body.appendChild(a);
       a.click();
-      URL.revokeObjectURL(a.href);
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
     } catch (_) {
       window.open(url, '_blank');
     }
