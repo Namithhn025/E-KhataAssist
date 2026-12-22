@@ -525,6 +525,10 @@ const NestedServicesTable = ({ customer, onUpdate, pocs = {}, viewMode, subMode 
                   })()}
                   onClick={() => {
                     const val = !customer.docsSubmitted;
+                    if (val) {
+                      const hasAadhaar = localDocs.some(d => d.type === 'Aadhaar');
+                      if (!hasAadhaar) { alert('Please upload Aadhaar document before marking Doc Received.'); return; }
+                    }
                     if (val && customer.serviceAcqPOC) { setShowActiveModal(true); }
                     else { onUpdate('docsSubmitted', val); if (val) onUpdate('docsSubmittedDate', new Date().toISOString()); }
                   }}
