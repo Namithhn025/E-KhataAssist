@@ -63,8 +63,6 @@ const DocumentsSection = ({ customer, isAdmin, isLocked, onDocsUpdate }) => {
     onDocsUpdate(updatedDocs);
   };
 
-  if (!isDocReceived) return null;
-
   return (
     <div className="px-4 pb-2">
       <div className="bg-blue-50/60 rounded-2xl p-4 border border-blue-100 space-y-3">
@@ -107,7 +105,7 @@ const DocumentsSection = ({ customer, isAdmin, isLocked, onDocsUpdate }) => {
         )}
 
         {/* Upload row */}
-        {!isLocked && (
+        {!isLocked && isDocReceived && (
           <div className="flex gap-2 items-center flex-wrap">
             <select value={selectedType} onChange={e => setSelectedType(e.target.value)} className="bg-white border border-blue-200 rounded-xl px-3 py-2 text-[9px] font-black text-slate-600 outline-none uppercase tracking-wider">
               {DOC_TYPES.map(t => <option key={t}>{t}</option>)}
