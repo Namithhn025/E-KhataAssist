@@ -1,8 +1,116 @@
-import React, { useState } from 'react';
-import { arrayUnion } from 'firebase/firestore';
+import React, { useState, useRef } from 'react';
+import { arrayUnion, updateDoc, doc } from 'firebase/firestore';
+import { ref, uploadBytesResumable, getDownloadURL, deleteObject } from 'firebase/storage';
+import { db, storage } from '../../firebase';
 import AssignmentHistoryModal from './AssignmentHistoryModal';
-import { Phone, Clock, MessageSquare, AlertTriangle, CheckCircle, XCircle, Lock, RefreshCw, BadgeCheck, Globe, Edit2, ChevronRight, FileCheck, Send, RotateCcw } from 'lucide-react';
+import { Phone, Clock, MessageSquare, AlertTriangle, CheckCircle, XCircle, Lock, RefreshCw, BadgeCheck, Globe, Edit2, ChevronRight, FileCheck, Send, RotateCcw, Upload, File, Trash2, Download, Eye } from 'lucide-react';
 import SearchableSelect from './SearchableSelect';
+
+const DOC_TYPES = ['Aadhaar', 'Property Doc', 'EC', 'Signed Doc', 'Other'];
+
+const DocumentsSection = ({ customer, isAdmin, isLocked, onDocsUpdate }) => {
+  const [uploading, setUploading] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [selectedType, setSelectedType] = useState('Aadhaar');
+  const [error, setError] = useState('');
+  const fileRef = useRef();
+
+  const isDocReceived = (customer.serviceStage || 'Document Received') === 'Document Received';
+  const docs = customer.clientDocs || [];
+
+  const handleUpload = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    if (file.size > 10 * 1024 * 1024) { setError('File must be under 10MB'); return; }
+    setError('');
+    setUploading(true);
+    setProgress(0);
+    const srId = customer.srId || customer.id;
+    const storageRef = ref(storage, `clients/${srId}/${selectedType}_${Date.now()}_${file.name}`);
+    const task = uploadBytesResumable(storageRef, file);
+    task.on('state_changed',
+      snap => setProgress(Math.round(snap.bytesTransferred / snap.totalBytes * 100)),
+      err => { setError(err.message); setUploading(false); },
+      async () => {
+        const url = await getDownloadURL(task.snapshot.ref);
+        const newDoc = {
+          type: selectedType,
+          name: file.name,
+          url,
+          storagePath: storageRef.fullPath,
+          uploadedAt: new Date().toISOString(),
+          uploadedBy: isAdmin ? 'Admin' : 'Worker',
+        };
+        const updatedDocs = [...docs, newDoc];
+        await updateDoc(doc(db, 'customers', customer.id), { clientDocs: updatedDocs, updatedAt: new Date().toISOString() });
+        onDocsUpdate(updatedDocs);
+        setUploading(false);
+        setProgress(0);
+        fileRef.current.value = '';
+      }
+    );
+  };
+
+  const handleDelete = async (docItem, idx) => {
+    if (!window.confirm(`Delete "${docItem.name}"? This cannot be undone.`)) return;
+    try {
+      await deleteObject(ref(storage, docItem.storagePath));
+    } catch (_) {}
+    const updatedDocs = docs.filter((_, i) => i !== idx);
+    await updateDoc(doc(db, 'customers', customer.id), { clientDocs: updatedDocs, updatedAt: new Date().toISOString() });
+    onDocsUpdate(updatedDocs);
+  };
+
+  if (!isDocReceived) return null;
+
+  return (
+    <div className="px-4 pb-2">
+      <div className="bg-blue-50/60 rounded-2xl p-4 border border-blue-100 space-y-3">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <FileCheck size={12} className="text-blue-500" />
+            <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Client Documents</span>
+            <span className="px-2 py-0.5 bg-blue-100 text-blue-600 rounded-full text-[8px] font-black">{docs.length} file{docs.length !== 1 ? 's' : ''}</span>
+          </div>
+        </div>
+
+        {/* Uploaded docs list */}
+        {docs.length > 0 && (
+          <div className="space-y-1.5">
+            {docs.map((d, i) => (
+              <div key={i} className="flex items-center gap-3 bg-white rounded-xl px-3 py-2 border border-blue-100">
+                <File size={12} className="text-blue-400 shrink-0" />
+                <div className="flex-1 min-w-0">
+                  <p className="text-[10px] font-black text-slate-700 truncate">{d.name}</p>
+                  <p className="text-[8px] text-slate-400 font-bold">{d.type} · {new Date(d.uploadedAt).toLocaleDateString('en-IN')} · {d.uploadedBy}</p>
+                </div>
+                <div className="flex gap-1 shrink-0">
+                  <a href={d.url} target="_blank" rel="noreferrer" className="p-1.5 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors"><Eye size={11} className="text-blue-500" /></a>
+                  <a href={d.url} download={d.name} className="p-1.5 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition-colors"><Download size={11} className="text-emerald-500" /></a>
+                  {isAdmin && <button onClick={() => handleDelete(d, i)} className="p-1.5 bg-red-50 hover:bg-red-100 rounded-lg transition-colors"><Trash2 size={11} className="text-red-400" /></button>}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Upload row */}
+        {!isLocked && (
+          <div className="flex gap-2 items-center flex-wrap">
+            <select value={selectedType} onChange={e => setSelectedType(e.target.value)} className="bg-white border border-blue-200 rounded-xl px-3 py-2 text-[9px] font-black text-slate-600 outline-none uppercase tracking-wider">
+              {DOC_TYPES.map(t => <option key={t}>{t}</option>)}
+            </select>
+            <label className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-[9px] font-black uppercase tracking-widest cursor-pointer transition-all ${uploading ? 'bg-slate-100 text-slate-400' : 'bg-blue-500 text-white hover:bg-blue-600'}`}>
+              <Upload size={11} /> {uploading ? `Uploading ${progress}%` : 'Upload File'}
+              <input ref={fileRef} type="file" accept=".pdf,.jpg,.jpeg,.png,.docx" onChange={handleUpload} disabled={uploading} className="hidden" />
+            </label>
+            {error && <p className="text-[9px] text-red-500 font-bold">{error}</p>}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
 
 const SERVICE_STAGES = [
   'Document Received',
@@ -210,6 +318,7 @@ const NestedServicesTable = ({ customer, onUpdate, pocs = {}, viewMode, subMode 
   const [historyLead, setHistoryLead] = useState(null);
   const [isEditingPhone, setIsEditingPhone] = useState(false);
   const [editingPhoneValue, setEditingPhoneValue] = useState('');
+  const [localDocs, setLocalDocs] = useState(customer.clientDocs || []);
 
   const userRole = localStorage.getItem('crm_role') || 'worker';
   const isAdmin = userRole === 'admin';
@@ -373,7 +482,19 @@ const NestedServicesTable = ({ customer, onUpdate, pocs = {}, viewMode, subMode 
               <div className="flex flex-col items-center gap-1.5 shrink-0">
                 <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Docs</p>
                 <button
-                  disabled={isLocked}
+                  disabled={isLocked || (() => {
+                    // Only enforce doc-upload requirement for leads created from 2026-12-23 onwards
+                    const enforceFrom = new Date('2026-12-23T00:00:00');
+                    const createdAt = customer.createdAt ? new Date(customer.createdAt) : null;
+                    const isNewLead = createdAt && createdAt >= enforceFrom;
+                    return isNewLead && !customer.docsSubmitted && localDocs.length === 0;
+                  })()}
+                  title={(() => {
+                    const enforceFrom = new Date('2026-12-23T00:00:00');
+                    const createdAt = customer.createdAt ? new Date(customer.createdAt) : null;
+                    const isNewLead = createdAt && createdAt >= enforceFrom;
+                    return isNewLead && !customer.docsSubmitted && localDocs.length === 0 ? 'Upload at least 1 document first' : '';
+                  })()}
                   onClick={() => {
                     const val = !customer.docsSubmitted;
                     if (val && customer.serviceAcqPOC) { setShowActiveModal(true); }
@@ -667,6 +788,14 @@ const NestedServicesTable = ({ customer, onUpdate, pocs = {}, viewMode, subMode 
             </button>
           </div>
         </div>
+
+        {/* ── DOCUMENTS SECTION ── */}
+        <DocumentsSection
+          customer={{ ...customer, clientDocs: localDocs }}
+          isAdmin={isAdmin}
+          isLocked={isLocked}
+          onDocsUpdate={setLocalDocs}
+        />
 
         {/* ── NOTES ROW ── */}
         <div className="px-4 pb-4 grid grid-cols-1 md:grid-cols-2 gap-3">
